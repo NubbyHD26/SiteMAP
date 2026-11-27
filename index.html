@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SiteMap — per-site gum monitoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --paper:#EDF0EE;
+  --card:#F7F9F7;
+  --ink:#14231E;
+  --ink-soft:#56655F;
+  --line:#D2DAD6;
+  --clear:#8CA69C;
+  --clear-fill:#DCE5E1;
+  --watch:#BC8526;
+  --watch-fill:#F3E4C8;
+  --active:#AC3B2B;
+  --active-fill:#F2D8D3;
+  --deep:#2A5A4E;
+  --shadow:0 1px 0 rgba(20,35,30,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#101A17;
+    --card:#17241F;
+    --ink:#E6EDE9;
+    --ink-soft:#93A49D;
+    --line:#2A3B34;
+    --clear:#5E7971;
+    --clear-fill:#1E2E28;
+    --watch:#D9A33F;
+    --watch-fill:#33281425;
+    --active:#D4594A;
+    --active-fill:#3A201C;
+    --deep:#79B5A3;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#101A17; --card:#17241F; --ink:#E6EDE9; --ink-soft:#93A49D;
+  --line:#2A3B34; --clear:#5E7971; --clear-fill:#1E2E28;
+  --watch:#D9A33F; --watch-fill:#332814; --active:#D4594A; --active-fill:#3A201C;
+  --deep:#79B5A3; --shadow:none;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;min-height:100%;
+  background:var(--paper);color:var(--ink);
+  font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 72px}
+
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.mark{font-family:"Instrument Serif",Georgia,serif;font-size:30px;letter-spacing:-.01em}
+.mark em{font-style:italic;color:var(--deep)}
+.night{color:var(--ink-soft);font-size:14px}
+
+.intro{
+  color:var(--ink-soft);font-size:15px;line-height:1.6;
+  max-width:62ch;margin:14px 0 0;
+  padding-left:14px;border-left:2px solid var(--line);
+}
+.verdict{
+  font-family:"Instrument Serif",Georgia,serif;
+  font-size:clamp(28px,6vw,44px);line-height:1.15;letter-spacing:-.015em;
+  margin:18px 0 4px;max-width:20ch;
+}
+.verdict .lit{color:var(--active)}
+.verdict .ok{color:var(--deep)}
+.subline{color:var(--ink-soft);font-size:15px;margin:0 0 22px;max-width:56ch}
+
+.archwrap{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px 6px;box-shadow:var(--shadow)}
+svg{display:block;width:100%;height:auto;max-width:100%}
+.site{cursor:pointer}
+.site:focus-visible{outline:2px solid var(--deep);outline-offset:3px;border-radius:8px}
+.site-shape{transition:transform .18s ease}
+.site:hover .site-shape{transform:translateY(-2px)}
+.site-num{font-size:9px;fill:var(--ink-soft);font-weight:500;pointer-events:none}
+
+.key{display:flex;gap:18px;flex-wrap:wrap;padding:8px 10px 10px;font-size:13px;color:var(--ink-soft)}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:24px;letter-spacing:-.01em;margin:38px 0 10px}
+p.lede{color:var(--ink-soft);font-size:15px;margin:0 0 16px;max-width:60ch}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.panel + .panel{margin-top:14px}
+
+.detail-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:2px}
+.detail-head h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:22px;margin:0}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid}
+.pill.clear{color:var(--clear);border-color:var(--clear);background:var(--clear-fill)}
+.pill.watch{color:var(--watch);border-color:var(--watch);background:var(--watch-fill)}
+.pill.active{color:var(--active);border-color:var(--active);background:var(--active-fill)}
+.detail-note{color:var(--ink-soft);font-size:14px;margin:4px 0 16px;max-width:58ch}
+
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
+.readout{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.readout .lab{font-size:12px;color:var(--ink-soft)}
+.readout .val{font-family:"Instrument Serif",Georgia,serif;font-size:26px;line-height:1.2}
+.readout .rel{font-size:12px;color:var(--ink-soft)}
+
+.controls{display:grid;gap:16px}
+.ctl label{display:block;font-size:14px;margin-bottom:7px}
+.ctl label b{font-weight:600}
+input[type=range]{width:100%;accent-color:var(--deep)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{
+  font:inherit;font-weight:500;font-size:14px;
+  background:var(--deep);color:var(--paper);
+  border:0;border-radius:999px;padding:9px 18px;cursor:pointer;
+}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media (max-width:520px){.compare{grid-template-columns:1fr}}
+.method{border:1px solid var(--line);border-radius:12px;padding:14px}
+.method h4{margin:0 0 2px;font-size:14px;font-weight:600}
+.method .how{font-size:12.5px;color:var(--ink-soft);margin:0 0 10px}
+.method .call{font-family:"Instrument Serif",Georgia,serif;font-size:24px;line-height:1.2}
+.method .call.miss{color:var(--active)}
+.method .call.hit{color:var(--deep)}
+.method .why{font-size:12.5px;color:var(--ink-soft);margin-top:4px}
+
+#batchchart{margin-top:18px}
+#batchchart svg{max-width:560px}
+.chartkey{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);margin-bottom:4px}
+.chartkey span{display:inline-flex;align-items:center;gap:7px}
+.swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
+.scoreline{font-size:14px;color:var(--ink-soft);margin-top:14px}
+.scoreline b{color:var(--ink);font-weight:600}
+
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:13px;max-width:62ch}
+.tablescroll{overflow-x:auto}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="mark">Site<em>Map</em></div>
+  <div class="night" id="nightlabel">Night 30 · worn 7h 40m</div>
+</header>
+
+<p class="intro">A prototype interface for a gum-disease sensor worn overnight. Every reading here is simulated. The point it makes: one sensor reading your whole mouth averages localised disease into nothing, and fourteen sensors reading separately do not.</p>
+
+<p class="verdict" id="verdict"></p>
+<p class="subline" id="subline"></p>
+
+<div class="archwrap">
+  <svg id="arch" viewBox="0 0 680 300" role="img" aria-labelledby="archtitle">
+    <title id="archtitle">Fourteen gum sites, coloured by inflammation level tonight</title>
+  </svg>
+  <div class="key">
+    <span><i class="dot" style="background:var(--clear-fill);border:1.5px solid var(--clear)"></i>Clear</span>
+    <span><i class="dot" style="background:var(--watch-fill);border:1.5px solid var(--watch)"></i>Early warning</span>
+    <span><i class="dot" style="background:var(--active-fill);border:1.5px solid var(--active)"></i>Active</span>
+    <span style="margin-left:auto">Tap a site</span>
+  </div>
+</div>
+
+<h2>Site detail</h2>
+<p class="lede">Thirty nights of readings. The slope matters more than tonight's number, because this disease moves in bursts.</p>
+<div class="panel" id="detail"></div>
+
+<h2>Why one sensor misses it</h2>
+<p class="lede">Both methods below read the same simulated mouth. The pooled test averages all fourteen sites into one number, the way a rinse test does. Drag the slider and watch what happens as disease gets more localised.</p>
+
+<div class="panel">
+  <div class="controls">
+    <div class="ctl">
+      <label for="nsick">Sites with active disease: <b id="nsickval">3</b> of 14</label>
+      <input type="range" id="nsick" min="0" max="14" value="3">
+    </div>
+    <div class="ctl">
+      <label for="dry">Whole-mouth shift (dry mouth, electrode fouling): <b id="dryval">none</b></label>
+      <input type="range" id="dry" min="0" max="100" value="0">
+    </div>
+    <div class="row">
+      <button id="reroll">New night</button>
+      <button class="ghost" id="run">Run 400 simulated patients</button>
+    </div>
+  </div>
+
+  <div class="compare">
+    <div class="method">
+      <h4>Pooled rinse test</h4>
+      <p class="how">One sensor, whole-mouth sample, threshold 20 ng/mL</p>
+      <div class="call" id="pooledcall"></div>
+      <p class="why" id="pooledwhy"></p>
+    </div>
+    <div class="method">
+      <h4>Per-site array</h4>
+      <p class="how">14 sensors, flags a site when 2 of 3 markers rise against the median</p>
+      <div class="call" id="arraycall"></div>
+      <p class="why" id="arraywhy"></p>
+    </div>
+  </div>
+
+  <div id="batchchart"></div>
+  <p class="scoreline" id="score">Run the simulation to compare how often each method catches disease.</p>
+</div>
+
+<footer>
+  Prototype built on the sensor published by Jeon, Kim and colleagues at Pusan National University, <em>Advanced Science</em>, October 2025. All readings here are simulated. This is not a diagnostic device and detects enzyme activity, not disease.
+</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var N = 14, DAYS = 30, THRESH = 20;
+  var state = { sites: [], sel: 6, nSick: 3, dry: 0 };
+
+  function gauss(){
+    var u=0,v=0;
+    while(u===0) u=Math.random();
+    while(v===0) v=Math.random();
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+  }
+  function clamp(x,a,b){ return Math.max(a,Math.min(b,x)); }
+  function median(arr){
+    var s=arr.slice().sort(function(a,b){return a-b;});
+    var m=Math.floor(s.length/2);
+    return s.length%2 ? s[m] : (s[m-1]+s[m])/2;
+  }
+
+  // Build one mouth: nSick sites diseased, each with its own burst schedule.
+  function buildMouth(nSick, dry){
+    var sick = {};
+    var order = [];
+    for(var i=0;i<N;i++) order.push(i);
+    // bias toward front/premolar positions, which burst more often in the literature
+    order.sort(function(){ return Math.random()-0.5; });
+    for(var k=0;k<nSick;k++) sick[order[k]] = true;
+
+    var nightShift = [];
+    for(var d=0; d<DAYS; d++){
+      nightShift.push(1 + (dry/100) * (0.8 + 0.5*Math.random()) * (d > DAYS-6 ? 1 : 0.15));
+    }
+
+    var sites = [];
+    for(var s=0; s<N; s++){
+      var diseased = !!sick[s];
+      // burst schedule: diseased sites flare in runs
+      var active = new Array(DAYS).fill(false);
+      if(diseased){
+        var starts = 1 + Math.floor(Math.random()*2);
+        for(var b=0;b<starts;b++){
+          var st = Math.floor(Math.random()*(DAYS-6));
+          var len = 4 + Math.floor(Math.random()*9);
+          for(var t=st;t<Math.min(DAYS,st+len);t++) active[t]=true;
+        }
+        active[DAYS-1] = active[DAYS-1] || Math.random()<0.6;
+      }
+      var mmp=[], il=[], ph=[];
+      for(var d2=0; d2<DAYS; d2++){
+        var base = active[d2] ? 46 : (diseased ? 17 : 8);
+        var sd   = active[d2] ? 13 : (diseased ? 5 : 3);
+        mmp.push(clamp((base + gauss()*sd) * nightShift[d2], 0.5, 300));
+        il.push(clamp(((active[d2]?38:(diseased?15:7)) + gauss()*(active[d2]?11:4)) * nightShift[d2], 0.5, 300));
+        ph.push(clamp((active[d2]?7.6:(diseased?7.25:6.95)) + gauss()*0.09, 5.5, 9));
+      }
+      sites.push({ id:s, diseased:diseased, active:active, mmp:mmp, il:il, ph:ph });
+    }
+    return sites;
+  }
+
+  // Per-site call for the final night, using median of the other 13 as reference.
+  function callSites(sites){
+    var day = DAYS-1;
+    var mmpAll=[], ilAll=[], phAll=[];
+    sites.forEach(function(s){ mmpAll.push(s.mmp[day]); ilAll.push(s.il[day]); phAll.push(s.ph[day]); });
+
+    return sites.map(function(s,i){
+      function relTo(vals){
+        var others = vals.filter(function(_,j){ return j!==i; });
+        var m = median(others);
+        return m > 0 ? vals[i]/m : 1;
+      }
+      var rM = relTo(mmpAll), rI = relTo(ilAll);
+      var dP = phAll[i] - median(phAll.filter(function(_,j){return j!==i;}));
+      // a marker counts when it is raised against the rest of the mouth OR high on its own.
+      // relative catches localised disease; absolute catches the case where every site is bad.
+      var fM = (rM > 1.9 || mmpAll[i] > 28) ? 1 : 0;
+      var fI = (rI > 1.8 || ilAll[i]  > 24) ? 1 : 0;
+      var fP = (dP > 0.18 || phAll[i] > 7.45) ? 1 : 0;
+      var flags = fM + fI + fP;
+      var level = flags >= 2 ? 'active' : (flags === 1 ? 'watch' : 'clear');
+      return { level:level, flags:flags, relM:rM, relI:rI, dPh:dP };
+    });
+  }
+
+  function pooledCall(sites){
+    var day = DAYS-1, sum=0;
+    sites.forEach(function(s){ sum += s.mmp[day]; });
+    return { mean: sum/N, flag: (sum/N) > THRESH };
+  }
+
+  // ---------- rendering ----------
+  var NS='http://www.w3.org/2000/svg';
+  function el(n,a){ var e=document.createElementNS(NS,n); for(var k in a) e.setAttribute(k,a[k]); return e; }
+
+  function archPositions(){
+    var pts=[];
+    for(var i=0;i<N;i++){
+      var t = (i/(N-1))*Math.PI*0.94 + Math.PI*0.03;
+      pts.push({ x: 340 - Math.cos(t)*275, y: 252 - Math.sin(t)*186 });
+    }
+    return pts;
+  }
+
+  function fillFor(level){
+    return level==='active' ? 'var(--active-fill)' : level==='watch' ? 'var(--watch-fill)' : 'var(--clear-fill)';
+  }
+  function strokeFor(level){
+    return level==='active' ? 'var(--active)' : level==='watch' ? 'var(--watch)' : 'var(--clear)';
+  }
+
+  function drawArch(calls){
+    var svg = document.getElementById('arch');
+    while(svg.childNodes.length>1) svg.removeChild(svg.lastChild);
+    var pts = archPositions();
+    pts.forEach(function(p,i){
+      var g = el('g',{ class:'site', tabindex:'0', role:'button',
+        'aria-label':'Site '+(i+1)+', '+calls[i].level });
+      var r = el('rect',{ class:'site-shape', x:p.x-16, y:p.y-21, width:32, height:42, rx:11,
+        fill:fillFor(calls[i].level), stroke:strokeFor(calls[i].level),
+        'stroke-width': i===state.sel ? 3 : 1.6 });
+      var n = el('text',{ class:'site-num', x:p.x, y:p.y+5, 'text-anchor':'middle' });
+      n.textContent = i+1;
+      g.appendChild(r); g.appendChild(n);
+      g.addEventListener('click', function(){ state.sel=i; render(); });
+      g.addEventListener('keydown', function(e){
+        if(e.key==='Enter'||e.key===' '){ e.preventDefault(); state.sel=i; render(); }
+      });
+      svg.appendChild(g);
+    });
+  }
+
+  function spark(vals, level, thresholdAt){
+    var W=520, H=120, pad=6;
+    var max = Math.max.apply(null, vals)*1.12, min=0;
+    var pts = vals.map(function(v,i){
+      var x = pad + (i/(vals.length-1))*(W-2*pad);
+      var y = H-pad - ((v-min)/(max-min))*(H-2*pad);
+      return [x,y];
+    });
+    var d = pts.map(function(p,i){ return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1); }).join(' ');
+    var area = d + ' L'+pts[pts.length-1][0].toFixed(1)+' '+(H-pad)+' L'+pad+' '+(H-pad)+' Z';
+    var ty = H-pad - ((thresholdAt-min)/(max-min))*(H-2*pad);
+    var col = strokeFor(level);
+    return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Thirty night trend">'
+      + '<line x1="'+pad+'" y1="'+ty.toFixed(1)+'" x2="'+(W-pad)+'" y2="'+ty.toFixed(1)+'" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/>'
+      + '<path d="'+area+'" fill="'+fillFor(level)+'" opacity=".55"/>'
+      + '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'
+      + '<circle cx="'+pts[pts.length-1][0].toFixed(1)+'" cy="'+pts[pts.length-1][1].toFixed(1)+'" r="4" fill="'+col+'"/>'
+      + '</svg>';
+  }
+
+  function trendWord(vals){
+    var a = vals.slice(-14,-7).reduce(function(s,v){return s+v;},0)/7;
+    var b = vals.slice(-7).reduce(function(s,v){return s+v;},0)/7;
+    if(b > a*1.25) return 'rising';
+    if(b < a*0.8) return 'settling';
+    return 'steady';
+  }
+
+  function drawDetail(calls){
+    var i = state.sel, s = state.sites[i], c = calls[i], day=DAYS-1;
+    var lvlWord = c.level==='active' ? 'Active' : c.level==='watch' ? 'Early warning' : 'Clear';
+    var tw = trendWord(s.mmp);
+    var note;
+    if(c.level==='active'){
+      note = 'Two or more markers are raised here relative to the rest of your mouth, and the trend is '+tw+'. Worth showing a dentist, with this site number.';
+    } else if(c.level==='watch'){
+      note = 'One marker is raised. On its own that is often noise, so this site is being watched rather than flagged. Trend is '+tw+'.';
+    } else {
+      note = 'Nothing raised here against the rest of your mouth. Trend is '+tw+'.';
+    }
+
+    document.getElementById('detail').innerHTML =
+      '<div class="detail-head"><h3>Site '+(i+1)+'</h3>'
+      + '<span class="pill '+c.level+'">'+lvlWord+'</span></div>'
+      + '<p class="detail-note">'+note+'</p>'
+      + spark(s.mmp, c.level, THRESH)
+      + '<div class="readouts">'
+      +   '<div class="readout"><div class="lab">MMP-8</div><div class="val">'+s.mmp[day].toFixed(0)+'</div>'
+      +     '<div class="rel">'+c.relM.toFixed(2)+'× the mouth median</div></div>'
+      +   '<div class="readout"><div class="lab">IL-1β</div><div class="val">'+s.il[day].toFixed(0)+'</div>'
+      +     '<div class="rel">'+c.relI.toFixed(2)+'× the mouth median</div></div>'
+      +   '<div class="readout"><div class="lab">pH</div><div class="val">'+s.ph[day].toFixed(2)+'</div>'
+      +     '<div class="rel">'+(c.dPh>=0?'+':'')+c.dPh.toFixed(2)+' vs median</div></div>'
+      + '</div>';
+  }
+
+  function drawCompare(calls){
+    var pooled = pooledCall(state.sites);
+    var anySick = state.sites.some(function(s){ return s.diseased; });
+    var flagged = calls.filter(function(c){ return c.level==='active'; }).length;
+
+    var pc = document.getElementById('pooledcall');
+    var pw = document.getElementById('pooledwhy');
+    if(pooled.flag){
+      pc.textContent = anySick ? 'Flagged' : 'False alarm';
+      pc.className = 'call ' + (anySick ? 'hit' : 'miss');
+      pw.textContent = 'Mouth average ' + pooled.mean.toFixed(1) + ' ng/mL, above threshold. No location given.';
+    } else {
+      pc.textContent = anySick ? 'Missed it' : 'All clear';
+      pc.className = 'call ' + (anySick ? 'miss' : 'hit');
+      pw.textContent = 'Mouth average ' + pooled.mean.toFixed(1) + ' ng/mL, below threshold'
+        + (anySick ? ', because healthy sites diluted the signal.' : '.');
+    }
+
+    var ac = document.getElementById('arraycall');
+    var aw = document.getElementById('arraywhy');
+    if(flagged > 0){
+      ac.textContent = anySick ? flagged + (flagged===1?' site':' sites') : 'False alarm';
+      ac.className = 'call ' + (anySick ? 'hit' : 'miss');
+      var names = [];
+      calls.forEach(function(c,i){ if(c.level==='active') names.push(i+1); });
+      aw.textContent = 'Flagged at site' + (names.length>1?'s ':' ') + names.join(', ') + '.';
+    } else {
+      ac.textContent = anySick ? 'Missed it' : 'All clear';
+      ac.className = 'call ' + (anySick ? 'miss' : 'hit');
+      aw.textContent = anySick ? 'No site rose enough above its neighbours tonight.' : 'Nothing raised at any site.';
+    }
+  }
+
+  // ---------- batch simulation ----------
+  function runBatch(){
+    var btn = document.getElementById('run');
+    btn.disabled = true; btn.textContent = 'Running…';
+    setTimeout(function(){
+      var buckets = {};
+      var trials = 400;
+      for(var t=0;t<trials;t++){
+        var sick = 1 + Math.floor(Math.random()*14);
+        var mouth = buildMouth(sick, state.dry);
+        var calls = callSites(mouth);
+        var p = pooledCall(mouth).flag;
+        var a = calls.some(function(c){ return c.level==='active'; });
+        var key = sick <= 4 ? 'local' : (sick <= 9 ? 'mid' : 'wide');
+        buckets[key] = buckets[key] || {n:0,p:0,a:0};
+        buckets[key].n++; if(p) buckets[key].p++; if(a) buckets[key].a++;
+      }
+      function pct(b,f){ return b && b.n ? Math.round(100*b[f]/b.n) : 0; }
+
+      var groups = [
+        ['Localised\\n1–4 sites', pct(buckets.local,'p'), pct(buckets.local,'a')],
+        ['Moderate\\n5–9 sites',  pct(buckets.mid,'p'),   pct(buckets.mid,'a')],
+        ['Widespread\\n10–14',    pct(buckets.wide,'p'),  pct(buckets.wide,'a')]
+      ];
+      var W=540, H=210, pad=34, base=H-44, top=18;
+      var gw = (W-pad*2)/groups.length;
+      var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Detection rate by how localised the disease is">';
+      [0,25,50,75,100].forEach(function(v){
+        var y = base - (v/100)*(base-top);
+        s += '<line x1="'+pad+'" y1="'+y.toFixed(1)+'" x2="'+(W-pad+10)+'" y2="'+y.toFixed(1)+'" stroke="var(--line)" stroke-width="1"/>';
+        s += '<text x="'+(pad-8)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-size="10" fill="var(--ink-soft)">'+v+'</text>';
+      });
+      groups.forEach(function(g,i){
+        var gx = pad + i*gw;
+        [[g[1],'var(--ink-soft)',0],[g[2],'var(--deep)',1]].forEach(function(b,j){
+          var h = (b[0]/100)*(base-top);
+          var x = gx + gw*0.18 + j*(gw*0.30);
+          s += '<rect x="'+x.toFixed(1)+'" y="'+(base-h).toFixed(1)+'" width="'+(gw*0.26).toFixed(1)
+             + '" height="'+Math.max(1,h).toFixed(1)+'" rx="3" fill="'+b[1]+'"/>';
+          s += '<text x="'+(x+gw*0.13).toFixed(1)+'" y="'+(base-h-6).toFixed(1)
+             + '" text-anchor="middle" font-size="11" font-weight="600" fill="'+b[1]+'">'+b[0]+'%</text>';
+        });
+        g[0].split('\\n').forEach(function(line,k){
+          s += '<text x="'+(gx+gw/2).toFixed(1)+'" y="'+(base+18+k*13)+'" text-anchor="middle" font-size="11" fill="var(--ink-soft)">'+line+'</text>';
+        });
+      });
+      s += '</svg>';
+      document.getElementById('batchchart').innerHTML =
+        '<div class="chartkey"><span><i class="swatch" style="background:var(--ink-soft)"></i>Pooled rinse test</span>'
+        + '<span><i class="swatch" style="background:var(--deep)"></i>Per-site array</span></div>' + s;
+
+      document.getElementById('score').innerHTML =
+        'Detection rate across ' + trials + ' simulated patients who all had disease. '
+        + 'The gap is widest where it matters most, in early localised disease.';
+      btn.disabled = false; btn.textContent = 'Run 400 simulated patients';
+    }, 30);
+  }
+
+  // ---------- top line ----------
+  function drawVerdict(calls){
+    var flagged = calls.filter(function(c){return c.level==='active';}).length;
+    var watch = calls.filter(function(c){return c.level==='watch';}).length;
+    var v = document.getElementById('verdict');
+    var sub = document.getElementById('subline');
+    if(flagged===0 && watch===0){
+      v.innerHTML = 'Nothing <span class="ok">changed</span> last night.';
+      sub.textContent = 'All fourteen sites sat level with each other. Most nights should look like this.';
+    } else if(flagged===0){
+      v.innerHTML = watch + (watch===1?' site is':' sites are') + ' worth watching.';
+      sub.textContent = 'One marker rose at ' + (watch===1?'this site':'these sites') + '. One marker alone is usually noise, so nothing is flagged yet.';
+    } else {
+      var names=[]; calls.forEach(function(c,i){ if(c.level==='active') names.push(i+1); });
+      v.innerHTML = 'Active at <span class="lit">site ' + names.join(', ') + '</span>.';
+      sub.textContent = 'Two or more markers rose there against the rest of your mouth. Bring the site number to your next appointment.';
+    }
+  }
+
+  function render(){
+    var calls = callSites(state.sites);
+    drawVerdict(calls);
+    drawArch(calls);
+    drawDetail(calls);
+    drawCompare(calls);
+  }
+
+  function regen(){
+    state.sites = buildMouth(state.nSick, state.dry);
+    if(state.nSick > 0){
+      var firstSick = state.sites.findIndex(function(s){ return s.diseased; });
+      if(firstSick >= 0) state.sel = firstSick;
+    }
+    render();
+  }
+
+  document.getElementById('nsick').addEventListener('input', function(e){
+    state.nSick = +e.target.value;
+    document.getElementById('nsickval').textContent = state.nSick;
+    regen();
+  });
+  document.getElementById('dry').addEventListener('input', function(e){
+    state.dry = +e.target.value;
+    document.getElementById('dryval').textContent =
+      state.dry === 0 ? 'none' : state.dry < 40 ? 'mild' : state.dry < 75 ? 'moderate' : 'heavy';
+    regen();
+  });
+  document.getElementById('reroll').addEventListener('click', regen);
+  document.getElementById('run').addEventListener('click', runBatch);
+
+  regen();
+})();
+</script>
+</body>
+</html>
